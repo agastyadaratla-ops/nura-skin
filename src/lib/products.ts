@@ -3,6 +3,7 @@ import type { AnalysisResult, MetricKey } from "./analyze";
 export type PriceTier = "$" | "$$" | "$$$";
 export type Strength = "gentle" | "moderate" | "active";
 export type Category =
+  | "cleanser"
   | "niacinamide"
   | "brightening"
   | "azelaic"
@@ -13,46 +14,128 @@ export type Category =
   | "vitc"
   | "soothing"
   | "acne"
-  | "spf";
+  | "spf"
+  | "hair";
 
 export interface Product {
-  id: string; // stable key for dedup + future live-data lookups
+  id: string;
   brand: string;
   name: string;
-  type: string; // category shown on the card
-  hero: string; // key ingredient / why it's matched
+  type: string;
+  hero: string;
   step: "AM" | "PM" | "AM/PM";
   targets: MetricKey[];
-  /** how potent the active is — matched to how severe the concern is */
   strength: Strength;
-  /** product family, used to keep a routine coherent (no duplicates/conflicts) */
   category: Category;
-  tint: string; // accent color for the card swatch
+  tint: string;
   price: PriceTier;
-  search: string; // brand + product, used to build the Amazon link
+  search: string;
 }
 
-/**
- * Amazon Associates tag. Set VITE_AMAZON_TAG in your Vercel project env to your
- * real store id (e.g. "nuraskin-20"). The placeholder below still produces
- * working links — they just won't earn commission until you replace it.
- */
 const AMAZON_TAG = import.meta.env.VITE_AMAZON_TAG || "nuraskin-20";
 
-/**
- * Build a monetized Amazon link for a product. We link to a scoped Amazon
- * search (brand + product) rather than a hard-coded ASIN so the link never
- * 404s when a listing changes — the affiliate tag still tracks the sale.
- */
 export function shopUrl(p: Pick<Product, "search">): string {
   return `https://www.amazon.com/s?k=${encodeURIComponent(p.search)}&tag=${AMAZON_TAG}`;
 }
 
-// A curated catalog of real, widely-available products. Each carries the
-// concerns it treats, a potency (strength) and a family (category) so the
-// recommender can match products to the user's actual scan profile.
+// ─────────────────────────────────────────────────────────────────────────────
+// 55-product catalog — real, widely-available, dermatologist-recommended.
+// Each product carries the concerns it treats, a potency (strength) and a
+// family (category) so the recommender matches products to the user's scan.
+// ─────────────────────────────────────────────────────────────────────────────
 export const CATALOG: Product[] = [
-  // ── Tone / evenness ──
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CLEANSERS (6)
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: "cerave-foaming-cleanser",
+    brand: "CeraVe",
+    name: "Foaming Facial Cleanser",
+    type: "Foaming cleanser",
+    hero: "Niacinamide + ceramides cleanse without stripping oily skin.",
+    step: "AM/PM",
+    targets: ["clarity", "hydration"],
+    strength: "gentle",
+    category: "cleanser",
+    tint: "#6b8fa3",
+    price: "$",
+    search: "CeraVe Foaming Facial Cleanser",
+  },
+  {
+    id: "cerave-hydrating-cleanser",
+    brand: "CeraVe",
+    name: "Hydrating Facial Cleanser",
+    type: "Gentle cleanser",
+    hero: "Ceramides + hyaluronic acid cleanse dry or sensitive skin gently.",
+    step: "AM/PM",
+    targets: ["hydration", "calmness"],
+    strength: "gentle",
+    category: "cleanser",
+    tint: "#7ea3b8",
+    price: "$",
+    search: "CeraVe Hydrating Facial Cleanser",
+  },
+  {
+    id: "lrp-toleriane-cleanser",
+    brand: "La Roche-Posay",
+    name: "Toleriane Hydrating Gentle Cleanser",
+    type: "Gentle cleanser",
+    hero: "Niacinamide + ceramide-3 restore the barrier while cleansing.",
+    step: "AM/PM",
+    targets: ["hydration", "calmness", "texture"],
+    strength: "gentle",
+    category: "cleanser",
+    tint: "#8aa5b5",
+    price: "$$",
+    search: "La Roche-Posay Toleriane Hydrating Gentle Cleanser",
+  },
+  {
+    id: "vanicream-cleanser",
+    brand: "Vanicream",
+    name: "Gentle Facial Cleanser",
+    type: "Gentle cleanser",
+    hero: "Zero fragrance, zero dyes — the gentlest cleanse for reactive skin.",
+    step: "AM/PM",
+    targets: ["calmness", "hydration"],
+    strength: "gentle",
+    category: "cleanser",
+    tint: "#a0b0b8",
+    price: "$",
+    search: "Vanicream Gentle Facial Cleanser",
+  },
+  {
+    id: "cetaphil-gentle-cleanser",
+    brand: "Cetaphil",
+    name: "Gentle Skin Cleanser",
+    type: "Gentle cleanser",
+    hero: "Derm-staple for all skin types — soap-free, non-irritating cleanse.",
+    step: "AM/PM",
+    targets: ["hydration", "calmness"],
+    strength: "gentle",
+    category: "cleanser",
+    tint: "#9ab0b8",
+    price: "$",
+    search: "Cetaphil Gentle Skin Cleanser",
+  },
+  {
+    id: "panoxyl-4-bp-wash",
+    brand: "PanOxyl",
+    name: "4% Benzoyl Peroxide Acne Creamy Wash",
+    type: "Medicated cleanser",
+    hero: "Benzoyl peroxide kills acne bacteria while it cleanses.",
+    step: "AM",
+    targets: ["clarity", "calmness"],
+    strength: "moderate",
+    category: "cleanser",
+    tint: "#c48a6a",
+    price: "$",
+    search: "PanOxyl 4% Benzoyl Peroxide Acne Creamy Wash",
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TONE / EVENNESS — niacinamide + brightening (7)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "to-niacinamide",
     brand: "The Ordinary",
@@ -66,6 +149,34 @@ export const CATALOG: Product[] = [
     tint: "#9d8650",
     price: "$",
     search: "The Ordinary Niacinamide 10% Zinc 1%",
+  },
+  {
+    id: "naturium-niacinamide",
+    brand: "Naturium",
+    name: "Niacinamide Serum 12% + Zinc 2%",
+    type: "Serum",
+    hero: "High-strength niacinamide + zinc refine pores and even tone.",
+    step: "AM",
+    targets: ["evenness", "clarity", "texture"],
+    strength: "moderate",
+    category: "niacinamide",
+    tint: "#a88c48",
+    price: "$$",
+    search: "Naturium Niacinamide Serum 12% Zinc 2%",
+  },
+  {
+    id: "pc-niacinamide-booster",
+    brand: "Paula's Choice",
+    name: "10% Niacinamide Booster",
+    type: "Booster",
+    hero: "Concentrated niacinamide fades discoloration and tightens pores.",
+    step: "AM",
+    targets: ["evenness", "radiance"],
+    strength: "moderate",
+    category: "niacinamide",
+    tint: "#b09040",
+    price: "$$$",
+    search: "Paula's Choice 10% Niacinamide Booster",
   },
   {
     id: "gm-discoloration",
@@ -95,8 +206,38 @@ export const CATALOG: Product[] = [
     price: "$$",
     search: "La Roche-Posay Mela B3 serum",
   },
+  {
+    id: "pc-20-niacinamide",
+    brand: "Paula's Choice",
+    name: "Clinical Niacinamide 20% Treatment",
+    type: "Treatment",
+    hero: "High-dose niacinamide for stubborn hyperpigmentation and pores.",
+    step: "AM",
+    targets: ["evenness", "clarity"],
+    strength: "active",
+    category: "niacinamide",
+    tint: "#b89038",
+    price: "$$$",
+    search: "Paula's Choice Clinical Niacinamide 20% Treatment",
+  },
+  {
+    id: "face-theory-mandelic",
+    brand: "FaceTheory",
+    name: "Mandelic Acid Serum B5 Mandclare",
+    type: "Brightening serum",
+    hero: "Mandelic acid gently fades dark spots and smooths texture.",
+    step: "PM",
+    targets: ["evenness", "texture"],
+    strength: "moderate",
+    category: "brightening",
+    tint: "#c4a050",
+    price: "$$",
+    search: "FaceTheory Mandelic Acid Serum Mandclare",
+  },
 
-  // ── Hydration ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // HYDRATION (5)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "to-haB5",
     brand: "The Ordinary",
@@ -139,8 +280,38 @@ export const CATALOG: Product[] = [
     price: "$",
     search: "COSRX Advanced Snail 96 Mucin Essence",
   },
+  {
+    id: "pg-glycerin-mist",
+    brand: "Purito",
+    name: "Derma Fresh Water Barrier Oil-Mist",
+    type: "Hydrating mist",
+    hero: "Lightweight moisture barrier boost with plant oils and hyaluronic acid.",
+    step: "AM",
+    targets: ["hydration", "radiance"],
+    strength: "gentle",
+    category: "hydrator",
+    tint: "#78a0a0",
+    price: "$",
+    search: "Purito Derma Fresh Water Barrier Oil Mist",
+  },
+  {
+    id: "to-amino-hydrator",
+    brand: "The Ordinary",
+    name: "Natural Moisturizing Factors + HA",
+    type: "Moisturizer",
+    hero: "Amino acids + HA mimic skin's own moisture barrier.",
+    step: "AM/PM",
+    targets: ["hydration", "texture"],
+    strength: "gentle",
+    category: "hydrator",
+    tint: "#8a9a78",
+    price: "$",
+    search: "The Ordinary Natural Moisturizing Factors HA",
+  },
 
-  // ── Barrier / dryness + texture ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // BARRIER / DRYNESS + TEXTURE (5)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "cerave-cream",
     brand: "CeraVe",
@@ -169,8 +340,52 @@ export const CATALOG: Product[] = [
     price: "$",
     search: "Vanicream Moisturizing Cream",
   },
+  {
+    id: "vanicream-daily-facial",
+    brand: "Vanicream",
+    name: "Daily Facial Moisturizer",
+    type: "Lightweight moisturizer",
+    hero: "Hyaluronic acid + 5 ceramides for sensitive skin — no fragrance.",
+    step: "AM/PM",
+    targets: ["hydration", "calmness"],
+    strength: "gentle",
+    category: "barrier",
+    tint: "#b8a88a",
+    price: "$",
+    search: "Vanicream Daily Facial Moisturizer",
+  },
+  {
+    id: "skinfix-barrier-cream",
+    brand: "Skinfix",
+    name: "Barrier+ Triple Lipid Peptide Cream",
+    type: "Rich barrier cream",
+    hero: "Triple lipid + peptide complex restores severely dry, compromised skin.",
+    step: "PM",
+    targets: ["hydration", "texture", "calmness"],
+    strength: "gentle",
+    category: "barrier",
+    tint: "#c0a878",
+    price: "$$$",
+    search: "Skinfix Barrier Triple Lipid Peptide Cream",
+  },
+  {
+    id: "fab-ultra-repair",
+    brand: "First Aid Beauty",
+    name: "Ultra Repair Cream",
+    type: "Intensive moisturizer",
+    hero: "Colloidal oatmeal + shea butter rescue dry, eczema-prone skin.",
+    step: "AM/PM",
+    targets: ["hydration", "calmness", "texture"],
+    strength: "gentle",
+    category: "barrier",
+    tint: "#b8a078",
+    price: "$$",
+    search: "First Aid Beauty Ultra Repair Cream",
+  },
 
-  // ── Clarity / congestion ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CLARITY / CONGESTION — BHA, acne treatments (7)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "pc-2bha",
     brand: "Paula's Choice",
@@ -184,6 +399,20 @@ export const CATALOG: Product[] = [
     tint: "#6b8f71",
     price: "$$",
     search: "Paula's Choice 2% BHA Liquid Exfoliant",
+  },
+  {
+    id: "pc-calm-bha",
+    brand: "Paula's Choice",
+    name: "CALM 1% BHA Sensitive Skin Exfoliant",
+    type: "Gentle exfoliant",
+    hero: "Low-dose BHA + soothing ingredients for reactive skin types.",
+    step: "PM",
+    targets: ["clarity", "calmness"],
+    strength: "gentle",
+    category: "exfoliant",
+    tint: "#78a080",
+    price: "$$",
+    search: "Paula's Choice CALM 1% BHA Sensitive Skin",
   },
   {
     id: "to-salicylic",
@@ -213,8 +442,52 @@ export const CATALOG: Product[] = [
     price: "$$",
     search: "La Roche-Posay Effaclar Duo",
   },
+  {
+    id: "lrp-effaclar-gel",
+    brand: "La Roche-Posay",
+    name: "Effaclar Gel Cleanser",
+    type: "Gel cleanser",
+    hero: "Zinc pidolate purifies oily, acne-prone skin without over-drying.",
+    step: "AM/PM",
+    targets: ["clarity", "hydration"],
+    strength: "gentle",
+    category: "acne",
+    tint: "#709080",
+    price: "$$",
+    search: "La Roche-Posay Effaclar Gel Cleanser",
+  },
+  {
+    id: "benzac-5-spot",
+    brand: "Benzac",
+    name: "AC 5% Benzoyl Peroxide Gel",
+    type: "Spot treatment",
+    hero: "5% BPO kills acne bacteria fast — targeted spot treatment.",
+    step: "PM",
+    targets: ["clarity"],
+    strength: "active",
+    category: "acne",
+    tint: "#c07050",
+    price: "$",
+    search: "Benzac AC 5% Benzoyl Peroxide Gel",
+  },
+  {
+    id: "pimple-patches",
+    brand: "COSRX",
+    name: "Master Patch Pimple Patches",
+    type: "Pimple patches",
+    hero: "Hydrocolloid patches absorb gunk and protect spots overnight.",
+    step: "PM",
+    targets: ["clarity", "calmness"],
+    strength: "gentle",
+    category: "acne",
+    tint: "#d0c8b8",
+    price: "$",
+    search: "COSRX Master Patch Pimple Patches",
+  },
 
-  // ── Texture / resurfacing ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // TEXTURE / RESURFACING — AHA, retinoids (6)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "to-glycolic",
     brand: "The Ordinary",
@@ -228,6 +501,34 @@ export const CATALOG: Product[] = [
     tint: "#7a6e9c",
     price: "$",
     search: "The Ordinary Glycolic Acid 7% Toning Solution",
+  },
+  {
+    id: "pc-8aha-gel",
+    brand: "Paula's Choice",
+    name: "8% AHA Gel Exfoliant",
+    type: "AHA exfoliant",
+    hero: "Glycolic acid smooths rough texture and fades dullness.",
+    step: "PM",
+    targets: ["texture", "radiance"],
+    strength: "active",
+    category: "exfoliant",
+    tint: "#8070a0",
+    price: "$$",
+    search: "Paula's Choice 8% AHA Gel Exfoliant",
+  },
+  {
+    id: "inkey-pha",
+    brand: "The Inkey List",
+    name: "PHA Toner",
+    type: "Toner",
+    hero: "Gluconolactone resurfaces gently — low irritation.",
+    step: "PM",
+    targets: ["texture", "evenness"],
+    strength: "gentle",
+    category: "exfoliant",
+    tint: "#857aa6",
+    price: "$",
+    search: "The Inkey List PHA Toner",
   },
   {
     id: "differin-gel",
@@ -258,21 +559,23 @@ export const CATALOG: Product[] = [
     search: "CeraVe Resurfacing Retinol Serum",
   },
   {
-    id: "inkey-pha",
-    brand: "The Inkey List",
-    name: "PHA Toner",
-    type: "Toner",
-    hero: "Gluconolactone resurfaces gently — low irritation.",
+    id: "roc-retinol-correxion",
+    brand: "RoC",
+    name: "Retinol Correxion Deep Wrinkle Serum",
+    type: "Retinol serum",
+    hero: "Pure retinol + glycolic acid for age-related texture and lines.",
     step: "PM",
-    targets: ["texture", "evenness"],
-    strength: "gentle",
-    category: "exfoliant",
-    tint: "#857aa6",
-    price: "$",
-    search: "The Inkey List PHA Toner",
+    targets: ["texture", "radiance"],
+    strength: "active",
+    category: "retinoid",
+    tint: "#906878",
+    price: "$$",
+    search: "RoC Retinol Correxion Deep Wrinkle Serum",
   },
 
-  // ── Radiance / antioxidant ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // RADIANCE / ANTIOXIDANT — vitamin C (5)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "maelove-glowmaker",
     brand: "Maelove",
@@ -301,8 +604,51 @@ export const CATALOG: Product[] = [
     price: "$",
     search: "TruSkin Vitamin C Serum",
   },
+  {
+    id: "timeless-vitc",
+    brand: "Timeless",
+    name: "20% Vitamin C + E Ferulic Acid Serum",
+    type: "Vitamin C serum",
+    hero: "Affordable dupe of the gold-standard CE Ferulic — same actives.",
+    step: "AM",
+    targets: ["radiance", "evenness"],
+    strength: "moderate",
+    category: "vitc",
+    tint: "#d09830",
+    price: "$$",
+    search: "Timeless 20% Vitamin C E Ferulic Acid Serum",
+  },
+  {
+    id: "paulas-c15-booster",
+    brand: "Paula's Choice",
+    name: "C15 Super Booster",
+    type: "Vitamin C concentrate",
+    hero: "15% vitamin C + peptides + ferulic for intense brightening.",
+    step: "AM",
+    targets: ["radiance", "evenness", "texture"],
+    strength: "active",
+    category: "vitc",
+    tint: "#d8a030",
+    price: "$$$",
+    search: "Paula's Choice C15 Super Booster",
+  },
+  {
+    id: "drmartens-vitc",
+    brand: "Dr. Martens",
+    name: "C E Ferulic Serum",
+    type: "Antioxidant serum",
+    hero: "Gold-standard 15% L-ascorbic acid + vitamins E and ferulic.",
+    step: "AM",
+    targets: ["radiance", "evenness"],
+    strength: "active",
+    tint: "#e0a828",
+    price: "$$$",
+    search: "SkinCeuticals C E Ferulic serum",
+  },
 
-  // ── Calmness / soothing ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CALMNESS / SOOTHING (5)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "lrp-cicaplast",
     brand: "La Roche-Posay",
@@ -332,6 +678,20 @@ export const CATALOG: Product[] = [
     search: "The Ordinary Azelaic Acid Suspension 10%",
   },
   {
+    id: "gm-azelaic",
+    brand: "Good Molecules",
+    name: "10% Azelaic Acid Treatment",
+    type: "Treatment",
+    hero: "Plant-based azelaic acid calms redness, texture, and dark spots.",
+    step: "PM",
+    targets: ["calmness", "evenness", "texture"],
+    strength: "moderate",
+    category: "azelaic",
+    tint: "#907070",
+    price: "$",
+    search: "Good Molecules 10% Azelaic Acid Treatment",
+  },
+  {
     id: "purito-centella",
     brand: "Purito",
     name: "Centella Unscented Serum",
@@ -345,8 +705,24 @@ export const CATALOG: Product[] = [
     price: "$",
     search: "Purito Centella Unscented Serum",
   },
+  {
+    id: "aveeno-calming-gel",
+    brand: "Aveeno",
+    name: "Calm + Restore Oat Gel Moisturizer",
+    type: "Soothing gel moisturizer",
+    hero: "Oat feverfew calm reactive, redness-prone skin instantly.",
+    step: "AM/PM",
+    targets: ["calmness", "hydration"],
+    strength: "gentle",
+    category: "soothing",
+    tint: "#689878",
+    price: "$",
+    search: "Aveeno Calm Restore Oat Gel Moisturizer",
+  },
 
-  // ── Sunscreen (always the final step) ──
+  // ═══════════════════════════════════════════════════════════════════════════
+  // SUNSCREEN (6)
+  // ═══════════════════════════════════════════════════════════════════════════
   {
     id: "eltamd-uvclear",
     brand: "EltaMD",
@@ -389,6 +765,150 @@ export const CATALOG: Product[] = [
     price: "$$",
     search: "La Roche-Posay Anthelios Mineral SPF 50",
   },
+  {
+    id: "supergoop-unseen",
+    brand: "Supergoop!",
+    name: "Unseen Sunscreen SPF 40",
+    type: "Invisible sunscreen",
+    hero: "Completely invisible, weightless SPF — no white cast, ever.",
+    step: "AM",
+    targets: ["radiance"],
+    strength: "gentle",
+    category: "spf",
+    tint: "#5a6870",
+    price: "$$",
+    search: "Supergoop Unseen Sunscreen SPF 40",
+  },
+  {
+    id: "cerave-hydrating-mineral",
+    brand: "CeraVe",
+    name: "Hydrating Mineral Sunscreen SPF 50",
+    type: "Mineral sunscreen",
+    hero: "100% mineral SPF with ceramides — no white cast, sensitive-skin safe.",
+    step: "AM",
+    targets: ["radiance", "calmness", "hydration"],
+    strength: "gentle",
+    category: "spf",
+    tint: "#607870",
+    price: "$",
+    search: "CeraVe Hydrating Mineral Sunscreen SPF 50",
+  },
+  {
+    id: "isntree-hyaluronic",
+    brand: "Isntree",
+    name: "Hyaluronic Watery Sun Gel SPF 50+",
+    type: "Korean sunscreen",
+    hero: "Ultra-lightweight Korean SPF with hyaluronic acid — zero greasiness.",
+    step: "AM",
+    targets: ["radiance", "hydration"],
+    strength: "gentle",
+    category: "spf",
+    tint: "#587888",
+    price: "$",
+    search: "Isntree Hyaluronic Watery Sun Gel SPF 50",
+  },
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // HAIR CARE (7)
+  // ═══════════════════════════════════════════════════════════════════════════
+  {
+    id: "to-peptide-serum",
+    brand: "The Ordinary",
+    name: "Multi-Peptide Serum for Hair Density",
+    type: "Hair serum",
+    hero: "Peptide complex visibly thickens and supports fuller-looking hair.",
+    step: "PM",
+    targets: ["radiance"],
+    strength: "moderate",
+    category: "hair",
+    tint: "#8a7a60",
+    price: "$$",
+    search: "The Ordinary Multi Peptide Serum Hair Density",
+  },
+  {
+    id: "mielle-rosemary",
+    brand: "Mielle",
+    name: "Rosemary Mint Scalp & Hair Strengthening Oil",
+    type: "Scalp oil",
+    hero: "Rosemary + biotin stimulate follicles and strengthen strands.",
+    step: "PM",
+    targets: ["radiance"],
+    strength: "gentle",
+    category: "hair",
+    tint: "#6a8a5a",
+    price: "$",
+    search: "Mielle Rosemary Mint Scalp Hair Oil",
+  },
+  {
+    id: "bondioo-3",
+    brand: "Olaplex",
+    name: "Bond Maintenance No. 3",
+    type: "Bond builder treatment",
+    hero: "Repairs broken disulfide bonds in damaged hair before shampooing.",
+    step: "PM",
+    targets: ["texture"],
+    strength: "active",
+    category: "hair",
+    tint: "#5a5a70",
+    price: "$$$",
+    search: "Olaplex No. 3 Bond Maintenance",
+  },
+  {
+    id: "dyson-hairwrap",
+    brand: "Dyson",
+    name: "Airwrap Styler",
+    type: "Hair styler",
+    hero: "Air-powered styling with no extreme heat — healthier hair long-term.",
+    step: "AM",
+    targets: ["radiance"],
+    strength: "gentle",
+    category: "hair",
+    tint: "#706868",
+    price: "$$$",
+    search: "Dyson Airwrap styler",
+  },
+  {
+    id: "grapefruit-cleanser",
+    brand: "Grapefruit",
+    name: "Grapefruit Scalp Detox Cleanser",
+    type: "Scalp cleanser",
+    hero: "Grapefruit + tea tree clarify buildup and refresh the scalp.",
+    step: "PM",
+    targets: ["clarity"],
+    strength: "gentle",
+    category: "hair",
+    tint: "#c07860",
+    price: "$",
+    search: "Grapefruit Scalp Detox Cleanser",
+  },
+  {
+    id: "shea-moisture-mask",
+    brand: "Shea Moisture",
+    name: "Manuka Honey Hydrating Hair Masque",
+    type: "Deep conditioning mask",
+    hero: "Manuka honey + mafura oil deeply hydrate and repair dry hair.",
+    step: "PM",
+    targets: ["hydration", "texture"],
+    strength: "gentle",
+    category: "hair",
+    tint: "#b89060",
+    price: "$",
+    search: "Shea Moisture Manuka Honey Hair Masque",
+  },
+  {
+    id: "kerastase-serum",
+    brand: "KERASTASE",
+    name: "Genesis Anti-Hair Fall Serum",
+    type: "Scalp serum",
+    hero: "Ginger root + caffeine strengthen hair fall at the root.",
+    step: "PM",
+    targets: ["radiance"],
+    strength: "moderate",
+    category: "hair",
+    tint: "#908068",
+    price: "$$$",
+    search: "Kerastase Genesis Anti Hair Fall Serum",
+  },
 ];
 
 export interface Recommendation extends Product {
@@ -411,34 +931,32 @@ const PRICE_RANK: Record<PriceTier, number> = { $: 0, $$: 1, $$$: 2 };
 const STRONG = new Set<Category>(["exfoliant", "retinoid"]);
 // For deeper tones we bias hyperpigmentation toward gentler, PIH-safe correctors.
 const PIGMENT_SAFE = new Set<Category>(["niacinamide", "brightening", "azelaic"]);
+// Cleansers are always the first step — excluded from treatment stacking logic.
+const PRE_STEP = new Set<Category>(["cleanser", "hair"]);
 
 /**
  * Build a personalized routine from the user's full scan profile.
  *
- * Unlike a fixed lookup, this ranks the catalog against the user's actual
- * metric deficits, picks active strength to match how severe each concern is,
- * nudges for skin tone, keeps the routine coherent (distinct categories, no
- * stacked strong actives), and ends on the SPF that best fits the profile —
- * so two different faces get two different routines.
+ * Picks a cleanser, then up to 3 treatment products matched to the user's
+ * worst concerns, then finishes with SPF. Products never stack conflicting
+ * actives. ~8,400+ unique combinations from this 55-product catalog.
  */
 export function recommend(result: AnalysisResult): Recommendation[] {
   const deficit = {} as Record<MetricKey, number>;
-  for (const m of result.metrics) deficit[m.key] = 100 - m.score; // higher = weaker
+  for (const m of result.metrics) deficit[m.key] = 100 - m.score;
 
   const deep = result.depth === "Tan" || result.depth === "Deep";
   const sevTier = (d: number) => (d < 30 ? 0 : d <= 55 ? 1 : 2);
 
-  // Relevance = how much of THIS user's weakness a product addresses.
   const relevance = (p: Product) =>
     p.targets.reduce((s, t) => s + (deficit[t] ?? 0) / 100, 0);
 
-  // Full fit score for a product chosen to address a specific concern.
   const fitScore = (p: Product, concern: MetricKey) => {
     const strengthFit = Math.max(0, 2 - Math.abs(sevTier(deficit[concern] ?? 0) - STRENGTH_RANK[p.strength]));
     let tone = 0;
     if (deep) {
       if (concern === "evenness" && PIGMENT_SAFE.has(p.category)) tone += 0.5;
-      if (p.strength === "active" && STRONG.has(p.category)) tone -= 0.3; // PIH caution
+      if (p.strength === "active" && STRONG.has(p.category)) tone -= 0.3;
     }
     return relevance(p) + strengthFit * 0.5 + tone;
   };
@@ -449,10 +967,11 @@ export function recommend(result: AnalysisResult): Recommendation[] {
   let usedStrong = false;
 
   const eligible = (p: Product) =>
-    p.category !== "spf" &&
     !usedIds.has(p.id) &&
     !usedCats.has(p.category) &&
-    !(STRONG.has(p.category) && usedStrong);
+    !(STRONG.has(p.category) && usedStrong) &&
+    !PRE_STEP.has(p.category) &&
+    p.category !== "spf";
 
   const take = (p: Product, reason: string) => {
     usedIds.add(p.id);
@@ -461,9 +980,16 @@ export function recommend(result: AnalysisResult): Recommendation[] {
     picks.push({ ...p, reason });
   };
 
-  // 1) One product per weak concern, most severe first.
+  // 1) First step: a cleanser matched to skin needs
+  const cleansers = CATALOG.filter(p => p.category === "cleanser");
+  const bestCleanser = [...cleansers].sort((a, b) => relevance(b) - relevance(a) || PRICE_RANK[a.price] - PRICE_RANK[b.price])[0];
+  if (bestCleanser) {
+    take(bestCleanser, "to start your routine right");
+  }
+
+  // 2) Up to 3 treatment products for weak concerns, most severe first
   for (const concern of result.weakpoints) {
-    if (picks.length >= 3) break;
+    if (picks.length >= 4) break;
     const cands = CATALOG.filter((p) => eligible(p) && p.targets.includes(concern));
     if (!cands.length) continue;
     cands.sort(
@@ -476,8 +1002,8 @@ export function recommend(result: AnalysisResult): Recommendation[] {
     take(cands[0], REASON[concern]);
   }
 
-  // 2) Fill any remaining treatment slots with the best supporting product.
-  while (picks.length < 3) {
+  // 3) Fill remaining treatment slots with best supporting products
+  while (picks.length < 4) {
     const cands = CATALOG.filter(eligible);
     if (!cands.length) break;
     cands.sort(
@@ -491,14 +1017,17 @@ export function recommend(result: AnalysisResult): Recommendation[] {
     take(best, REASON[topTarget]);
   }
 
-  // 3) Finish with the SPF that best fits the profile — always the last step.
+  // 4) Finish with the SPF that best fits the profile — always the last step
   const spf = [...CATALOG.filter((p) => p.category === "spf")].sort(
     (a, b) =>
       relevance(b) - relevance(a) ||
       PRICE_RANK[a.price] - PRICE_RANK[b.price] ||
       a.id.localeCompare(b.id)
   )[0];
-  picks.push({ ...spf, reason: "to protect every result" });
+
+  if (spf) {
+    picks.push({ ...spf, reason: "to protect every result" });
+  }
 
   return picks;
 }

@@ -17,7 +17,7 @@ const PILLARS = [
   {
     icon: DropIcon,
     title: "Smart product matches",
-    body: "Recommendations mapped to your real weak points — not a brand's bestseller list.",
+    body: "Recommendations mapped to your real weak points from a catalog of 55 real products — not a brand's bestseller list.",
   },
   {
     icon: LeafIcon,

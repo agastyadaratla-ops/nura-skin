@@ -9,11 +9,11 @@ const STEPS = [
   },
   {
     title: "Understand",
-    body: "On-device models translate raw pixels into six dermatology-inspired scores and surface the weak points worth fixing first.",
+    body: "On-device AI translates raw pixels into six dermatology-inspired scores and surfaces the weak points worth fixing first.",
   },
   {
-    title: "Act",
-    body: "Get a focused four-step routine matched to those weak points, with the right active in the right order — morning and night.",
+    title: "Shop",
+    body: "Get five matched picks from 55 real products — cleanser, targeted treatments, and SPF — each one click-to-buy.",
   },
 ];
 
@@ -29,8 +29,8 @@ export default function HowItWorks() {
           transition={{ duration: 0.7, ease }}
         >
           <span className="eyebrow">How it works</span>
-          <h2>Three steps, start to ritual.</h2>
-          <p>No questionnaires guessing at your skin. The analysis starts from your actual face.</p>
+          <h2>Three steps, scan to shop.</h2>
+          <p>No questionnaires guessing at your skin. Real analysis, real products, one click to buy.</p>
         </motion.div>
 
         <div className="steps">

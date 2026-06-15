@@ -368,7 +368,7 @@ function Results({
       </div>
 
       <div className="routine">
-        <h4>Your matched routine</h4>
+        <h4>Your 5-product routine</h4>
         <div className="rx">
           {rx.map((p, i) => (
             <motion.a
@@ -402,7 +402,8 @@ function Results({
         </div>
         <p className="affiliate-note">
           NURA may earn a commission on purchases made through these links, at no
-          extra cost to you. Picks are matched to your scan — never paid placements.
+          extra cost to you. Picks are matched to your scan from a catalog of 55
+          real products — never paid placements.
         </p>
       </div>
 
