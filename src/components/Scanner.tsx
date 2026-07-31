@@ -401,9 +401,9 @@ function Results({
           ))}
         </div>
         <p className="affiliate-note">
-          NURA may earn a commission on purchases made through these links, at no
-          extra cost to you. Picks are matched to your scan from a catalog of 55
-          real products — never paid placements.
+          Matched to your scan from a catalog of real, widely-available products.
+          NURA doesn't sell anything and earns nothing from these links — no
+          sponsorships, no paid placements.
         </p>
       </div>
 

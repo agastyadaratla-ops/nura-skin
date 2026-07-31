@@ -32,10 +32,15 @@ export interface Product {
   search: string;
 }
 
-const AMAZON_TAG = import.meta.env.VITE_AMAZON_TAG || "nuraskin-20";
-
+/**
+ * Where to find a recommended product. We link to a plain retailer search for
+ * the exact brand + product so the link never 404s when a listing changes.
+ *
+ * These are unmonetized: no affiliate tag, no referral parameters, no tracking.
+ * Recommendations are driven only by the user's scan.
+ */
 export function shopUrl(p: Pick<Product, "search">): string {
-  return `https://www.amazon.com/s?k=${encodeURIComponent(p.search)}&tag=${AMAZON_TAG}`;
+  return `https://www.amazon.com/s?k=${encodeURIComponent(p.search)}`;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -125,7 +130,9 @@ export const CATALOG: Product[] = [
     type: "Medicated cleanser",
     hero: "Benzoyl peroxide kills acne bacteria while it cleanses.",
     step: "AM",
-    targets: ["clarity", "calmness"],
+    // Benzoyl peroxide treats congestion but commonly irritates — it must not
+    // be tagged as soothing, or it gets recommended to reactive skin.
+    targets: ["clarity"],
     strength: "moderate",
     category: "cleanser",
     tint: "#c48a6a",
@@ -451,7 +458,7 @@ export const CATALOG: Product[] = [
     step: "AM/PM",
     targets: ["clarity", "hydration"],
     strength: "gentle",
-    category: "acne",
+    category: "cleanser",
     tint: "#709080",
     price: "$$",
     search: "La Roche-Posay Effaclar Gel Cleanser",
@@ -633,14 +640,15 @@ export const CATALOG: Product[] = [
     search: "Paula's Choice C15 Super Booster",
   },
   {
-    id: "drmartens-vitc",
-    brand: "Dr. Martens",
+    id: "skinceuticals-ceferulic",
+    brand: "SkinCeuticals",
     name: "C E Ferulic Serum",
     type: "Antioxidant serum",
     hero: "Gold-standard 15% L-ascorbic acid + vitamins E and ferulic.",
     step: "AM",
     targets: ["radiance", "evenness"],
     strength: "active",
+    category: "vitc",
     tint: "#e0a828",
     price: "$$$",
     search: "SkinCeuticals C E Ferulic serum",
@@ -980,9 +988,32 @@ export function recommend(result: AnalysisResult): Recommendation[] {
     picks.push({ ...p, reason });
   };
 
-  // 1) First step: a cleanser matched to skin needs
-  const cleansers = CATALOG.filter(p => p.category === "cleanser");
-  const bestCleanser = [...cleansers].sort((a, b) => relevance(b) - relevance(a) || PRICE_RANK[a.price] - PRICE_RANK[b.price])[0];
+  // 1) First step: a cleanser matched to skin needs.
+  //    Scored on AVERAGE deficit across its targets (not the sum — summing
+  //    rewards products that simply list more targets, which handed every
+  //    user the same broad cleanser), plus a bonus for covering the single
+  //    worst concern and a strength match to how severe that concern is.
+  const primary = result.weakpoints[0];
+  const cleanserScore = (p: Product) => {
+    const avg =
+      p.targets.reduce((s, t) => s + (deficit[t] ?? 0), 0) / p.targets.length / 100;
+    const covers = primary && p.targets.includes(primary) ? 0.6 : 0;
+    const strengthFit =
+      Math.max(0, 2 - Math.abs(sevTier(deficit[primary] ?? 0) - STRENGTH_RANK[p.strength])) * 0.15;
+    return avg + covers + strengthFit;
+  };
+  // A medicated (non-gentle) wash is only appropriate when it actually treats
+  // the user's dominant concern AND that concern is genuinely bad — never as a
+  // default for sensitive skin, and not for skin that is basically healthy.
+  const cleanserOk = (p: Product) =>
+    p.strength === "gentle" ||
+    (!!primary && p.targets.includes(primary) && (deficit[primary] ?? 0) > 40);
+  const bestCleanser = CATALOG.filter((p) => p.category === "cleanser" && cleanserOk(p)).sort(
+    (a, b) =>
+      cleanserScore(b) - cleanserScore(a) ||
+      PRICE_RANK[a.price] - PRICE_RANK[b.price] ||
+      a.id.localeCompare(b.id)
+  )[0];
   if (bestCleanser) {
     take(bestCleanser, "to start your routine right");
   }
