@@ -674,7 +674,7 @@ const isVideo = (s: unknown): s is HTMLVideoElement =>
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * Analyze a face from a <video>, <canvas> or <img>.
+ * Analyze a face from a video, canvas or image element.
  *
  * For a live video we sample several frames a short distance apart and take the
  * MEDIAN of each metric, so a blink, a flicker or a moment of motion blur

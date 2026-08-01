@@ -178,12 +178,15 @@ button {
   left: 0;
   bottom: -5px;
   height: 1.5px;
-  width: 0;
+  width: 100%;
   background: currentColor;
-  transition: width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* scaleX rather than width: composited, so the hover cannot thrash layout */
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .nav-links a:hover::after {
-  width: 100%;
+  transform: scaleX(1);
 }
 .nav-cta {
   padding: 0.55rem 1.1rem;
