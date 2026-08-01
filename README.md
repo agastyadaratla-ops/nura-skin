@@ -13,25 +13,44 @@ the browser and discarded — there is no upload, no server, and no database.
 
 ## How the analysis works
 
-Everything runs client-side in [`src/lib/analyze.ts`](src/lib/analyze.ts):
+Everything runs client-side in [`src/lib/analyze.ts`](src/lib/analyze.ts). No
+pixel is transmitted off the device, and no model is downloaded.
 
-1. **Capture** a single frame from the webcam (or an uploaded selfie).
-2. **Locate the face** using the platform `FaceDetector` (Shape Detection API)
-   when available, with a centered-box fallback.
-3. **Sample diagnostic zones** — forehead, cheeks, under-eye, T-zone, nose, chin.
-4. **Derive six dermatology-inspired scores** from raw pixels using classic
-   computer-vision heuristics:
-   - **Hydration** — surface smoothness / local luminance variance
-   - **Tone evenness** — luminance spread across zones + under-eye darkness
-   - **Pore clarity** — specular-highlight (oil/shine) ratio in the T-zone
-   - **Texture** — high-frequency variance across the face
-   - **Radiance** — overall luminance balance
-   - **Calmness** — redness index in cheeks and nose
-5. **Match a routine** from a tagged product catalog
-   ([`src/lib/products.ts`](src/lib/products.ts)) to your three weakest scores,
-   always finishing with SPF.
+The hard problem in webcam skin scoring is that raw brightness describes your
+lamp far better than your skin. The pipeline is built around that:
 
-No pixel is ever transmitted off the device.
+1. **Capture** — five frames from the webcam (one frame for an uploaded photo).
+2. **White balance** the whole frame (shades-of-grey, Minkowski p=6) to
+   neutralise the room's colour cast.
+3. **Locate the face** by skin-chroma segmentation in YCbCr. The platform
+   `FaceDetector` API is used only if present — it is unavailable in every
+   mainstream browser, so it cannot be depended on.
+4. **Resample the face to a fixed size**, so texture readings don't change when
+   you sit closer or switch to a sharper camera.
+5. **Flat-field the illumination** — divide out a heavily blurred copy of the
+   lightness, which removes window and overhead gradients across the face.
+6. **Score six metrics relatively**, in CIELAB:
+   - **Calmness** — cheek/nose redness (a\*) against this face's own forehead
+     and chin, so a warm lamp cancels instead of reading as inflammation
+   - **Tone evenness** — colour spread across zones + under-eye shadowing
+   - **Pore clarity** — T-zone specular shine *relative to the cheeks*
+   - **Texture** — detail energy as a percentage of local mean
+   - **Hydration** — fine-scale flaking on the cheeks
+   - **Radiance** — saturation-based vitality blended with evenness and texture
+7. **Median across frames**, so a blink or flicker can't swing the result.
+8. **Match a routine** from the catalog ([`src/lib/products.ts`](src/lib/products.ts))
+   to your weakest scores, always finishing with SPF.
+
+Every reading carries a **confidence** value. Blown-out, too-dark, or
+face-not-found frames are reported as low confidence rather than dressed up as
+a precise result.
+
+### Honest limits
+
+This is computer vision on a webcam frame, not a dermatology model. It measures
+surface optics — redness, shine, detail energy, tone spread. It does **not**
+identify acne lesions, moles, or any medical condition, and it cannot replace a
+dermatologist. Scans are most comparable when taken in similar lighting.
 
 ## Tech
 

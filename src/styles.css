@@ -697,6 +697,28 @@ section {
   color: var(--ink-faint);
   margin-top: 2px;
 }
+.conf {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 0.24rem 0.55rem;
+  border-radius: 999px;
+}
+.conf-high {
+  color: var(--green);
+  background: #e4ecdf;
+}
+.conf-medium {
+  color: #7a6a3e;
+  background: #f0e9d6;
+}
+.conf-low {
+  color: #8a5a4a;
+  background: #f3e0d8;
+}
 .score-head h3 {
   font-size: 1.5rem;
   margin-bottom: 0.3rem;

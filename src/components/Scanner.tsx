@@ -340,8 +340,18 @@ function Results({
           <h3>{grade}</h3>
           <p>
             {result.skinTone}
-            {result.detectedFace ? " · face detected" : ""}. Here's where to focus.
+            {result.framesUsed > 1 ? ` · ${result.framesUsed} frames` : ""}. Here's where to
+            focus.
           </p>
+          <span className={`conf conf-${result.confidence}`}>
+            {result.confidence === "high"
+              ? "Steady reading"
+              : result.confidence === "medium"
+              ? "Good reading"
+              : result.detectedFace
+              ? "Harsh lighting — rescan for a better read"
+              : "Couldn't find a face clearly — rescan for a better read"}
+          </span>
         </div>
       </div>
 
